@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>商户中心 · 负责人格式校验 · 需求说明</title>
+  <style>
+    :root { --bg: #f3f5f7; --ink: #1f1f1f; --sub: #595959; --line: #e6e8eb; --red: #cf1322; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 14px; line-height: 1.6; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+    h1 { margin: 0; font-size: 26px; }
+    h2 { margin: 0 0 12px; font-size: 16px; }
+    .lead { margin: 8px 0 0; color: var(--sub); }
+    .card { background: #fff; border-radius: 12px; padding: 18px; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #fafafa; color: var(--sub); font-weight: 550; }
+    td.item, th.item { white-space: nowrap; width: 108px; }
+    figure { margin: 14px 0 0; }
+    img.shot { max-width: 640px; width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; }
+    .mock { width: 640px; max-width: 100%; margin-top: 16px; background: #f7f8fa; border-radius: 12px; padding: 18px; }
+    .mock h3 { margin: 0 0 8px; font-size: 18px; }
+    .hint { margin: 0 0 12px; color: #8c8c8c; }
+    .form { background: #fff; border-radius: 8px; padding: 20px 20px 16px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; margin-bottom: 6px; }
+    .field label em { color: #ff4d4f; font-style: normal; margin-right: 4px; }
+    .field input { width: 100%; height: 36px; border: 1px solid #e6e8eb; border-radius: 6px; padding: 0 12px; font-size: 14px; }
+    .field input.bad { border-color: #ff4d4f; }
+    .err { margin-top: 4px; color: var(--red); font-size: 12px; min-height: 18px; }
+    .actions { display: flex; justify-content: flex-end; }
+    .btn { height: 36px; padding: 0 22px; border: 0; border-radius: 6px; background: #13c2c2; color: #fff; font-size: 14px; }
+    .okmsg { margin: 10px 0 0; color: #08979c; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>商户中心 · 负责人格式校验</h1>
+    <p class="lead">商户中心修改负责人信息时，姓名和电话做基本格式校验，避免填错。姓名必须是中文，不超过 10 个字符。电话是数字，不超过 11 位。</p>
+
+    <section class="card">
+      <h2>当前页面</h2>
+      <figure>
+        <img class="shot" src="assets/merchant-contact-validate/02-center.png" alt="商户中心修改负责人信息" />
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>改动内容</h2>
+      <table>
+        <thead><tr><th class="item">项</th><th>现在</th><th>改为</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="item">负责人</td>
+            <td>必填，没有格式校验。图里可以填成 test</td>
+            <td>必须是中文，不超过 10 个字符</td>
+          </tr>
+          <tr>
+            <td class="item">负责人电话</td>
+            <td>必填，没有格式校验</td>
+            <td>必须是数字，不超过 11 位</td>
+          </tr>
+          <tr>
+            <td class="item">保存</td>
+            <td>点保存即可提交</td>
+            <td>点保存时检查。姓名或电话不符合，不保存</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="mock">
+        <h3>商户中心</h3>
+        <p class="hint">修改商户负责人信息，确认后点击【保存】</p>
+        <form class="form" id="form">
+          <div class="field">
+            <label><em>*</em>负责人</label>
+            <input id="name" value="test" />
+            <div class="err" id="nameErr"></div>
+          </div>
+          <div class="field">
+            <label><em>*</em>负责人电话</label>
+            <input id="phone" value="12345678900" />
+            <div class="err" id="phoneErr"></div>
+          </div>
+          <div class="field">
+            <label><em>*</em>负责人邮箱</label>
+            <input id="email" value="124434@idea.com" />
+          </div>
+          <div class="actions"><button class="btn" type="submit">保存</button></div>
+          <p class="okmsg" id="ok" hidden>已保存</p>
+        </form>
+      </div>
+    </section>
+  </div>
+  <script>
+    const name = document.getElementById("name");
+    const phone = document.getElementById("phone");
+    const nameErr = document.getElementById("nameErr");
+    const phoneErr = document.getElementById("phoneErr");
+    const ok = document.getElementById("ok");
+    document.getElementById("form").onsubmit = (event) => {
+      event.preventDefault();
+      const nameOk = /^[\u4e00-\u9fff]{1,10}$/.test(name.value.trim());
+      const phoneOk = /^\d{1,11}$/.test(phone.value.trim());
+      name.classList.toggle("bad", !nameOk);
+      phone.classList.toggle("bad", !phoneOk);
+      nameErr.textContent = nameOk ? "" : "姓名必须是中文，不超过10个字符";
+      phoneErr.textContent = phoneOk ? "" : "电话必须是数字，不超过11位";
+      ok.hidden = !(nameOk && phoneOk);
+    };
+  </script>
+</body>
+</html>
